@@ -106,4 +106,7 @@ def main():
     .dt.total_seconds()
     )   
 
-    # metrika_report.describe()
+    print(metrika_report.head())
+    print("- script ended")
+
+main()
