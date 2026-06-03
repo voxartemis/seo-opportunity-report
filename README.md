@@ -1,58 +1,67 @@
-﻿# Автоматизация отчета по поисковым фразам
+﻿# Search Query Opportunity Report Automation
 
-## О проекте
+[🇷🇺 Русская версия](README.ru.md)
 
-Проект обрабатывает выгрузки из Яндекс.Метрики (разделы «Поисковые запросы» и «Директ, сводка») в форматах `xlsx` и `csv`.
+## About the Project
 
-Скрипт:
+This project processes search query analytics exports in `xlsx` and `csv` formats.
 
-1. принимает два входных файла: отчет «Директ, сводка» и отчет «Поисковые запросы»;
-2. анализирует поисковые фразы и поведенческие метрики;
-3. сегментирует запросы на high quality и low quality;
-4. определяет пересечения между Direct и Organic;
-5. формирует итоговый `xlsx` opportunity report с 5 листами.
+The demo uses sample files modeled after Yandex Metrica exports:
 
-Итог: из выгрузок Метрики формируется opportunity report, который показывает сильные, слабые и пересекающиеся поисковые запросы.
+* “Direct, Summary”
+* “Search Queries”
 
-## Задача, которую решает скрипт
+The workflow can be adapted for other analytics exports with similar search-query and behavior-metric data.
 
-Скрипт нужен не просто для очистки выгрузок, а для поиска SEO/PPC opportunities на основе поисковых запросов и поведенческих метрик.
+The script:
 
-Отчет помогает быстро определить:
+1. accepts two input files: a paid search report and an organic search query report;
+2. analyzes search phrases and behavior metrics;
+3. segments queries into high quality and low quality groups;
+4. detects overlaps between Direct and Organic search queries;
+5. generates a final `xlsx` opportunity report with 5 sheets.
 
-* какие запросы приводят качественный трафик;
-* какие фразы дают слабое вовлечение;
-* какие запросы одновременно работают в Direct и Organic;
-* где есть потенциал для масштабирования;
-* какие ключи стоит исключить, переработать или усилить.
+As a result, raw analytics exports are transformed into a structured opportunity report that highlights strong, weak, and overlapping search queries.
 
-Вместо ручного анализа больших выгрузок из Метрики скрипт автоматически формирует структурированный opportunity report для дальнейшей работы SEO и PPC специалистов.
+## Problem the Script Solves
 
-## Для кого
+The script is not just a file-cleaning tool. It helps find SEO/PPC opportunities based on search queries and behavior metrics.
 
-Отчет полезен для:
+The report helps quickly identify:
 
-* SEO-специалистов;
-* PPC-специалистов;
-* маркетологов;
-* владельцев небольших сайтов и рекламных кампаний;
-* подрядчиков, которым нужно быстро разобрать поисковые фразы клиента.
+* which queries bring engaged traffic;
+* which phrases show weak engagement;
+* which queries appear in both Direct and Organic traffic;
+* where there may be scaling potential;
+* which keywords should be excluded, reworked, or strengthened.
 
-Скрипт не заменяет полноценную SEO/PPC-стратегию, но помогает быстро получить первичную карту запросов: что уже работает, что работает плохо и где есть пересечения между платным и органическим трафиком.
+Instead of manually analyzing large analytics exports, the script automatically creates a structured opportunity report for further SEO and PPC work.
 
-## Логика обработки
+## Who This Report Is For
+
+The report is useful for:
+
+* SEO specialists;
+* PPC specialists;
+* marketers;
+* owners of small websites and ad campaigns;
+* contractors who need to quickly analyze client search query exports.
+
+The script does not replace a full SEO/PPC strategy. It provides a first analytical map: what already works, what performs poorly, and where paid and organic search overlap.
+
+## Processing Logic
 
 ```text
-Выгрузка Яндекс.Метрики (CSV/XLSX)
-→ анализ поисковых запросов и метрик
-→ сегментация high / low quality phrases
-→ поиск пересечений Direct и Organic
-→ экспорт opportunity report в XLSX
+Analytics export (CSV/XLSX)
+→ search query and metric analysis
+→ high / low quality phrase segmentation
+→ Direct and Organic overlap detection
+→ XLSX opportunity report export
 ```
 
-## Критерии High Quality Phrases
+## High Quality Phrase Criteria
 
-Ниже базовые критерии, по которым фразы попадают в сегмент `high quality phrases`:
+Below are the default criteria used to classify phrases as `high quality phrases`:
 
 ```text
 visitors >= 5
@@ -61,15 +70,15 @@ page_depth >= 2
 time_on_site >= 10
 ```
 
-Критерии `high quality phrases` не фиксированы и могут быть изменены под клиента.
+The `high quality phrases` criteria are not fixed and can be adjusted for a specific client or project.
 
-Важно: качество фразы в этом отчете определяется по поведенческим метрикам, а не по продажам, CPA, ROI или конверсиям. Если в выгрузке есть цели/конверсии, правила сегментации можно расширить.
+Important: phrase quality in this report is based on behavior metrics, not on sales, CPA, ROI, or conversions. If goal/conversion data is available in the export, the segmentation rules can be expanded.
 
-## Критерии Low Quality Phrases
+## Low Quality Phrase Criteria
 
-Low Quality определяется по достаточному числу посетителей и слабым поведенческим сигналам.
+Low Quality is based on a minimum number of visitors and several weak behavior signals.
 
-Базовая логика:
+Default logic:
 
 ```text
 visitors >= 5
@@ -80,32 +89,32 @@ AND (
 )
 ```
 
-То есть фраза считается слабой не из-за одного случайного визита, а когда по ней уже есть минимальный объем данных и при этом видны признаки низкого вовлечения.
+This means a phrase is not marked as weak because of one random visit. It is classified as low quality only when there is a minimum amount of data and visible signs of low engagement.
 
-## Входные данные
+## Input Data
 
-Скрипт принимает два файла выгрузки из Яндекс.Метрики:
+The script accepts two analytics export files:
 
-1. Отчет «Директ, сводка»
-2. Отчет «Поисковые запросы»
+1. Paid search report
+2. Organic search query report
 
-Поддерживаемые форматы:
+Supported formats:
 
 * `.csv`
 * `.xlsx`
 
-Пример структуры:
+Example structure:
 
 ```text
 sample_data/input/directkeys.xlsx
 sample_data/input/searchkeys.csv
 ```
 
-Важно: проект рассчитан на структуру экспортов Яндекс.Метрики. Если у клиента отличается структура колонок или служебных строк, правила чтения и обработки нужно адаптировать.
+Note: this demo is based on the structure of Yandex Metrica exports. If a client has a different column structure or extra service rows, the reading and processing rules need to be adapted.
 
-## Основные поля после нормализации
+## Main Fields After Normalization
 
-Внутри скрипта данные приводятся к единому набору полей:
+Inside the script, data is normalized into a common set of fields:
 
 ```text
 search_phrase
@@ -120,60 +129,64 @@ ad_name
 display_condition
 ```
 
-Часть полей может отсутствовать в одном из отчетов, если она относится только к Direct или только к Organic.
+Some fields may be missing in one of the reports if they apply only to Direct or only to Organic data.
 
-## Выходные данные
+## Output Data
 
-* Формат: `xlsx`
-* Содержит: 5 листов opportunity report
+* Format: `xlsx`
+* Contains: 5 sheets in the opportunity report
 
-## Состав итогового отчета
+## Final Report Structure
 
-Итоговый XLSX содержит 5 листов:
+The final XLSX report contains 5 sheets:
 
-* `Direct_High_Quality` — платные поисковые фразы с хорошими поведенческими метриками;
-* `Direct_Low_Quality` — платные фразы со слабыми сигналами вовлечения;
-* `Organic_High_Quality` — органические поисковые фразы с хорошими метриками;
-* `Organic_Low_Quality` — органические фразы со слабыми сигналами;
-* `Overlap_Direct_Organic` — запросы, которые встречаются и в Direct, и в Organic.
+* `Direct_High_Quality` — paid search phrases with strong behavior metrics;
+* `Direct_Low_Quality` — paid search phrases with weak engagement signals;
+* `Organic_High_Quality` — organic search phrases with strong behavior metrics;
+* `Organic_Low_Quality` — organic search phrases with weak engagement signals;
+* `Overlap_Direct_Organic` — queries that appear in both Direct and Organic traffic.
 
-## Запуск
+## How to Run
 
-1. Установить зависимости:
+1. Install dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-2. Запустить скрипт:
+2. Run the script:
 
 ```bash
 python main.py --direct sample_data/input/directkeys.xlsx --organic sample_data/input/searchkeys.csv --output sample_data/output/search_query_opportunity_report.xlsx
 ```
 
-3. После выполнения проверить файл: `sample_data/output/search_query_opportunity_report.xlsx`
+3. After the script finishes, check the output file:
 
-## Что можно адаптировать под клиента
+```text
+sample_data/output/search_query_opportunity_report.xlsx
+```
 
-Под конкретный проект можно изменить:
+## What Can Be Adapted for a Client
 
-* названия и структуру входных колонок;
-* пороги для high / low quality phrases;
-* правила фильтрации мусорных запросов;
-* дополнительные метрики;
-* названия и состав листов итогового отчета;
-* формат итогового XLSX;
-* добавление конверсий, целей, CPA или расходов, если эти данные есть в выгрузке.
+For a specific client project, the workflow can be adapted by changing:
 
-## Ограничения
+* input column names and structure;
+* thresholds for high / low quality phrases;
+* rules for filtering noisy search queries;
+* additional metrics;
+* sheet names and final report structure;
+* XLSX formatting;
+* conversion, goal, CPA, cost, or ROI logic if this data is available.
 
-* Скрипт рассчитан на экспорт Яндекс.Метрики и может требовать адаптации под другую структуру файла.
-* Критерии качества основаны на поведенческих метриках.
-* Отчет не учитывает прибыль, стоимость клика, CPA и ROI, если этих данных нет во входных файлах.
-* При малом объеме данных выводы по фразам могут быть нестабильными.
-* Перед использованием на реальном клиентском проекте рекомендуется проверить правила сегментации на нескольких примерах.
+## Limitations
 
-## Технологии
+* The demo is based on analytics export files modeled after Yandex Metrica and may require adaptation for other file structures.
+* Phrase quality criteria are based on behavior metrics.
+* The report does not account for profit, cost per click, CPA, or ROI unless this data is present in the input files.
+* If the data volume is too small, phrase-level conclusions may be unstable.
+* Before using the workflow for a real client project, segmentation rules should be checked on several sample exports.
+
+## Technologies
 
 * Python
 * pandas
