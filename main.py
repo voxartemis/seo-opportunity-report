@@ -32,7 +32,7 @@ def parse_args():
 
     parser.add_argument(
         "--output",
-        default="output/search_query_quality_report.xlsx",
+        default="reports/search_query_quality_report.xlsx",
         help="Path to output Excel report"
     )
 
@@ -278,7 +278,7 @@ def main():
     how="inner"
     )
 
-    export_report("output/search_query_quality_report.xlsx", direct_high_quality, direct_low_quality, organic_high_quality, organic_low_quality, overlap_direct_organic)
+    export_report(args.output, direct_high_quality, direct_low_quality, organic_high_quality, organic_low_quality, overlap_direct_organic)
 
     print("job finished")
 
