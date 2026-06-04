@@ -178,24 +178,6 @@ def main():
     direct_report = load_direct_report(args.direct)
     organic_report = load_organic_report(args.organic)
 
-    #direct_df = pd.read_excel("directkeys.xlsx", header=4)
-    #direct_df = direct_df[~direct_df.iloc[:, 0].astype(str).str.contains("Итого", na=False)]
-    #organic_df = pd.read_csv("searchkeys.csv")
-
-    # direct_report = direct_df.rename(columns={ 
-    # "Поисковая фраза (Директ)": "search_phrase",
-    # "Визиты": "visits",
-    # "Посетители": "visitors",
-    # "Отказы": "bounce_rate",
-    # "Глубина просмотра": "page_depth",
-    # "Время на сайте": "time_on_site",
-    # "Кампания Яндекс Директа": "campaign",
-    # "Объявление Яндекс Директа": "ad_name",
-    # "Условие показа объявления": "display_condition",
-    # })
-
-
-
     new_order_direct = [
     "search_phrase",
     "visits",
@@ -233,18 +215,6 @@ def main():
     pd.to_timedelta(direct_report["time_on_site"], errors="coerce")
     .dt.total_seconds()
     )
-
-    # direct_report.describe()
-
-    # organic_report = organic_df.rename(columns={
-    # "Поисковая фраза": "search_phrase",
-    # "Поисковая система": "search_engine",
-    # "Визиты": "visits",
-    # "Посетители": "visitors",
-    # "Отказы": "bounce_rate",
-    # "Глубина просмотра": "page_depth",
-    # "Время на сайте": "time_on_site",
-    # })
 
     new_order_organic = [
     "search_phrase",
@@ -307,16 +277,6 @@ def main():
     on="search_phrase",
     how="inner"
     )
-
-    # with pd.ExcelWriter("output/search_query_quality_report.xlsx", engine="openpyxl") as writer:
-    #     direct_high_quality.to_excel(writer, sheet_name="Direct_High_Quality", index=False)
-    #     direct_low_quality.to_excel(writer, sheet_name="Direct_Low_Quality", index=False)
-    #     organic_high_quality.to_excel(writer, sheet_name="Organic_High_Quality", index=False)
-    #     organic_low_quality.to_excel(writer, sheet_name="Organic_Low_Quality", index=False)
-    #     overlap_direct_organic.to_excel(writer, sheet_name="Overlap_Direct_Organic", index=False)
-    #     print("File has been generated at /output")
-
-    # print(organic_report.head())
 
     export_report("output/search_query_quality_report.xlsx", direct_high_quality, direct_low_quality, organic_high_quality, organic_low_quality, overlap_direct_organic)
 

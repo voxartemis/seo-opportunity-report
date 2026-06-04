@@ -6,3 +6,9 @@ __pycache__/
 *.xlsx
 *.csv
 *.ipynb
+
+!sample_data/input/*.xlsx
+!sample_data/input/*.csv
+
+!sample_data/output/*.xlsx
+!sample_data/output/*.csv
