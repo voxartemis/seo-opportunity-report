@@ -1,4 +1,4 @@
-﻿# Search Query Opportunity Report Automation
+# Search Query Opportunity Report Automation
 
 [🇷🇺 Русская версия](README.ru.md)
 
@@ -16,10 +16,11 @@ The workflow can be adapted for other analytics exports with similar search-quer
 The script:
 
 1. accepts two input files: a paid search report and an organic search query report;
-2. analyzes search phrases and behavior metrics;
-3. segments queries into high quality and low quality groups;
-4. detects overlaps between Direct and Organic search queries;
-5. generates a final `xlsx` opportunity report with 5 sheets.
+2. validates that required columns are present;
+3. analyzes search phrases and behavior metrics;
+4. segments queries into high quality and low quality groups;
+5. detects overlaps between Direct and Organic search queries;
+6. generates a final `xlsx` opportunity report with 5 sheets.
 
 As a result, raw analytics exports are transformed into a structured opportunity report that highlights strong, weak, and overlapping search queries.
 
@@ -53,6 +54,7 @@ The script does not replace a full SEO/PPC strategy. It provides a first analyti
 
 ```text
 Analytics export (CSV/XLSX)
+→ required-column validation
 → search query and metric analysis
 → high / low quality phrase segmentation
 → Direct and Organic overlap detection
@@ -76,20 +78,19 @@ Important: phrase quality in this report is based on behavior metrics, not on sa
 
 ## Low Quality Phrase Criteria
 
-Low Quality is based on a minimum number of visitors and several weak behavior signals.
+Low Quality is based on a minimum number of visitors and at least two weak behavior signals.
 
 Default logic:
 
 ```text
 visitors >= 5
-AND (
-  bounce_rate >= 0.26
-  OR page_depth < 2
-  OR time_on_site < 10
-)
+AND at least 2 of these signals:
+  bounce_rate >= 0.60
+  page_depth < 1.5
+  time_on_site < 10
 ```
 
-This means a phrase is not marked as weak because of one random visit. It is classified as low quality only when there is a minimum amount of data and visible signs of low engagement.
+This means a phrase is not marked as weak because of one random visit or one weak metric. It is classified as low quality only when there is a minimum amount of data and several visible signs of low engagement.
 
 ## Input Data
 
@@ -131,6 +132,16 @@ display_condition
 
 Some fields may be missing in one of the reports if they apply only to Direct or only to Organic data.
 
+## Required Columns
+
+After normalization, the script checks that all required fields are present before building the report.
+
+If a required field is missing, the script stops with a clear error message, for example:
+
+```text
+Missing required columns in Direct report: campaign
+```
+
 ## Output Data
 
 * Format: `xlsx`
@@ -165,6 +176,8 @@ python main.py --direct sample_data/input/directkeys.xlsx --organic sample_data/
 ```text
 sample_data/output/search_query_opportunity_report.xlsx
 ```
+
+The console output includes the output path and row counts for the Direct, Organic, and overlap report sections.
 
 ## What Can Be Adapted for a Client
 
