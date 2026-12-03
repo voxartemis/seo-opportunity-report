@@ -1,0 +1,46 @@
+{
+  "title": "Reconciliation example: item totals from two systems",
+  "notes": "Synthetic data. Quantities and amounts are summed by normalized item code. Delta means right minus left. This is reconciliation only: no records are written to external systems.",
+  "left": {
+    "columns": {
+      "key": [
+        "Артикул",
+        "item"
+      ],
+      "quantity": [
+        "Количество",
+        "quantity"
+      ],
+      "amount": [
+        "Сумма",
+        "amount"
+      ]
+    }
+  },
+  "right": {
+    "columns": {
+      "key": [
+        "Код",
+        "item"
+      ],
+      "quantity": [
+        "Штук",
+        "quantity"
+      ],
+      "amount": [
+        "Выручка",
+        "amount"
+      ]
+    }
+  },
+  "metrics": {
+    "quantity": {
+      "type": "count",
+      "aggregate": "sum"
+    },
+    "amount": {
+      "type": "number",
+      "aggregate": "sum"
+    }
+  }
+}

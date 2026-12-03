@@ -1,0 +1,149 @@
+{
+  "title": "Analytics example: paid and organic traffic",
+  "notes": "Synthetic demo. Engagement signals are not conversion or profit estimates. visitor_rows_sum is a sum of row-level counts, NOT unique visitors. Segments use visits, after grouping by key. Weighted means use visits; rounded export values only give approximate aggregate metrics. Zero total weight produces a blank metric.",
+  "excluded_keys": [
+    "Не определено",
+    "Итого",
+    "Total"
+  ],
+  "left": {
+    "columns": {
+      "key": [
+        "search_phrase",
+        "Поисковая фраза (Директ)",
+        "key"
+      ],
+      "visits": [
+        "visits",
+        "Визиты"
+      ],
+      "visitor_rows_sum": [
+        "visitor_rows_sum",
+        "visitors",
+        "Посетители"
+      ],
+      "bounce_rate": [
+        "bounce_rate",
+        "Отказы"
+      ],
+      "page_depth": [
+        "page_depth",
+        "Глубина просмотра"
+      ],
+      "time_on_site": [
+        "time_on_site",
+        "Время на сайте"
+      ]
+    }
+  },
+  "right": {
+    "columns": {
+      "key": [
+        "search_phrase",
+        "Поисковая фраза",
+        "key"
+      ],
+      "visits": [
+        "visits",
+        "Визиты"
+      ],
+      "visitor_rows_sum": [
+        "visitor_rows_sum",
+        "visitors",
+        "Посетители"
+      ],
+      "bounce_rate": [
+        "bounce_rate",
+        "Отказы"
+      ],
+      "page_depth": [
+        "page_depth",
+        "Глубина просмотра"
+      ],
+      "time_on_site": [
+        "time_on_site",
+        "Время на сайте"
+      ]
+    }
+  },
+  "metrics": {
+    "visits": {
+      "type": "count",
+      "aggregate": "sum"
+    },
+    "visitor_rows_sum": {
+      "type": "count",
+      "aggregate": "sum"
+    },
+    "bounce_rate": {
+      "type": "rate",
+      "aggregate": "weighted_mean",
+      "weight": "visits"
+    },
+    "page_depth": {
+      "type": "number",
+      "aggregate": "weighted_mean",
+      "weight": "visits"
+    },
+    "time_on_site": {
+      "type": "duration",
+      "aggregate": "weighted_mean",
+      "weight": "visits"
+    }
+  },
+  "segments": [
+    {
+      "name": "High engagement",
+      "all": [
+        [
+          "visits",
+          ">=",
+          5
+        ],
+        [
+          "bounce_rate",
+          "<",
+          0.26
+        ],
+        [
+          "page_depth",
+          ">=",
+          2
+        ],
+        [
+          "time_on_site",
+          ">=",
+          10
+        ]
+      ]
+    },
+    {
+      "name": "Low engagement",
+      "all": [
+        [
+          "visits",
+          ">=",
+          5
+        ]
+      ],
+      "any": [
+        [
+          "bounce_rate",
+          ">=",
+          0.6
+        ],
+        [
+          "page_depth",
+          "<",
+          1.5
+        ],
+        [
+          "time_on_site",
+          "<",
+          10
+        ]
+      ],
+      "min_any": 2
+    }
+  ]
+}
