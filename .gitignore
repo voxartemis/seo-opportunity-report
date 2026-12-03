@@ -3,12 +3,6 @@ __pycache__/
 *.pyc
 .env
 .vscode/
-*.xlsx
-*.csv
-*.ipynb
-
-!sample_data/input/*.xlsx
-!sample_data/input/*.csv
-
-!sample_data/output/*.xlsx
-!sample_data/output/*.csv
+reports/
+.coverage
+.pytest_cache/

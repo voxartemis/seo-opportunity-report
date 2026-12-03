@@ -1,206 +1,93 @@
-# Search Query Opportunity Report Automation
+# Tabular Report Automation
 
-[🇷🇺 Русская версия](README.ru.md)
+[![Validate](https://github.com/voxartemis/seo-opportunity-report/actions/workflows/ci.yml/badge.svg)](https://github.com/voxartemis/seo-opportunity-report/actions/workflows/ci.yml) · [Русская версия](README.ru.md)
 
-## About the Project
+**Turn two CSV/Excel exports into a validated, reconciled, readable Excel report.**
 
-This project processes search query analytics exports in `xlsx` and `csv` formats.
+A Python automation portfolio project: read inconsistent exports, normalize keys and values, explain rejected rows, aggregate records, match two sources, and produce a formatted workbook. Column mappings and calculation rules live in JSON profiles rather than being hardcoded to one report.
 
-The demo uses sample files modeled after Yandex Metrica exports:
+Two included examples use the **same processing engine**:
 
-* “Direct, Summary”
-* “Search Queries”
+| Example | Input | Result |
+| --- | --- | --- |
+| Reconciliation | Item quantities and amounts from two systems | Matching codes, differences, one-sided records, rejected rows |
+| Analytics | Paid and organic traffic exports | Weighted engagement metrics, configurable segments, overlapping queries |
 
-The workflow can be adapted for other analytics exports with similar search-query and behavior-metric data.
+SEO is one example domain, not the scope of the tool. This is a local file-processing application, not an SEO strategy service, CRM integration, or universal arbitrary-schema importer.
 
-The script:
+## Try it
 
-1. accepts two input files: a paid search report and an organic search query report;
-2. validates that required columns are present;
-3. analyzes search phrases and behavior metrics;
-4. segments queries into high quality and low quality groups;
-5. detects overlaps between Direct and Organic search queries;
-6. generates a final `xlsx` opportunity report with 5 sheets.
-
-As a result, raw analytics exports are transformed into a structured opportunity report that highlights strong, weak, and overlapping search queries.
-
-## Problem the Script Solves
-
-The script is not just a file-cleaning tool. It helps find SEO/PPC opportunities based on search queries and behavior metrics.
-
-The report helps quickly identify:
-
-* which queries bring engaged traffic;
-* which phrases show weak engagement;
-* which queries appear in both Direct and Organic traffic;
-* where there may be scaling potential;
-* which keywords should be excluded, reworked, or strengthened.
-
-Instead of manually analyzing large analytics exports, the script automatically creates a structured opportunity report for further SEO and PPC work.
-
-## Who This Report Is For
-
-The report is useful for:
-
-* SEO specialists;
-* PPC specialists;
-* marketers;
-* owners of small websites and ad campaigns;
-* contractors who need to quickly analyze client search query exports.
-
-The script does not replace a full SEO/PPC strategy. It provides a first analytical map: what already works, what performs poorly, and where paid and organic search overlap.
-
-## Processing Logic
-
-```text
-Analytics export (CSV/XLSX)
-→ required-column validation
-→ search query and metric analysis
-→ high / low quality phrase segmentation
-→ Direct and Organic overlap detection
-→ XLSX opportunity report export
-```
-
-## High Quality Phrase Criteria
-
-Below are the default criteria used to classify phrases as `high quality phrases`:
-
-```text
-visitors >= 5
-bounce_rate < 0.26
-page_depth >= 2
-time_on_site >= 10
-```
-
-The `high quality phrases` criteria are not fixed and can be adjusted for a specific client or project.
-
-Important: phrase quality in this report is based on behavior metrics, not on sales, CPA, ROI, or conversions. If goal/conversion data is available in the export, the segmentation rules can be expanded.
-
-## Low Quality Phrase Criteria
-
-Low Quality is based on a minimum number of visitors and at least two weak behavior signals.
-
-Default logic:
-
-```text
-visitors >= 5
-AND at least 2 of these signals:
-  bounce_rate >= 0.60
-  page_depth < 1.5
-  time_on_site < 10
-```
-
-This means a phrase is not marked as weak because of one random visit or one weak metric. It is classified as low quality only when there is a minimum amount of data and several visible signs of low engagement.
-
-## Input Data
-
-The script accepts two analytics export files:
-
-1. Paid search report
-2. Organic search query report
-
-Supported formats:
-
-* `.csv`
-* `.xlsx`
-
-Example structure:
-
-```text
-sample_data/input/directkeys.xlsx
-sample_data/input/searchkeys.csv
-```
-
-Note: this demo is based on the structure of Yandex Metrica exports. If a client has a different column structure or extra service rows, the reading and processing rules need to be adapted.
-
-## Main Fields After Normalization
-
-Inside the script, data is normalized into a common set of fields:
-
-```text
-search_phrase
-visits
-visitors
-bounce_rate
-page_depth
-time_on_site
-search_engine
-campaign
-ad_name
-display_condition
-```
-
-Some fields may be missing in one of the reports if they apply only to Direct or only to Organic data.
-
-## Required Columns
-
-After normalization, the script checks that all required fields are present before building the report.
-
-If a required field is missing, the script stops with a clear error message, for example:
-
-```text
-Missing required columns in Direct report: campaign
-```
-
-## Output Data
-
-* Format: `xlsx`
-* Contains: 5 sheets in the opportunity report
-
-## Final Report Structure
-
-The final XLSX report contains 5 sheets:
-
-* `Direct_High_Quality` — paid search phrases with strong behavior metrics;
-* `Direct_Low_Quality` — paid search phrases with weak engagement signals;
-* `Organic_High_Quality` — organic search phrases with strong behavior metrics;
-* `Organic_Low_Quality` — organic search phrases with weak engagement signals;
-* `Overlap_Direct_Organic` — queries that appear in both Direct and Organic traffic.
-
-## How to Run
-
-1. Install dependencies:
+Python 3.11 or 3.12:
 
 ```bash
 python -m pip install -r requirements.txt
+python main.py --left examples/reconciliation/left.csv --right examples/reconciliation/right.csv --profile profiles/reconciliation.json --output reports/reconciliation.xlsx
 ```
 
-2. Run the script:
+Expected: **2 matched keys**, `DEMO-B` differs by 1 unit and 100 in amount, one record exists only on each side, and one input row is rejected with a reason.
+
+Analytics example:
 
 ```bash
-python main.py --direct sample_data/input/directkeys.xlsx --organic sample_data/input/searchkeys.csv --output sample_data/output/search_query_opportunity_report.xlsx
+python main.py --left examples/analytics/left.csv --right examples/analytics/right.csv --profile profiles/analytics.json --output reports/analytics.xlsx
 ```
 
-3. After the script finishes, check the output file:
+Expected: **2 matched keys**, 3 left and 3 right groups, 3 rejected rows across the two sources. All files under `examples/` contain synthetic data.
 
-```text
-sample_data/output/search_query_opportunity_report.xlsx
+[Download example reconciliation workbook](examples/output/reconciliation.xlsx) · [Download example analytics workbook](examples/output/analytics.xlsx)
+
+## What the workbook contains
+
+- **Summary**: loaded, valid, rejected, blank rows, unique keys, and matches.
+- **Rules**: profile, assumptions, metric definitions, and segment thresholds.
+- **Left_clean / Right_clean**: normalized accepted rows with source row numbers.
+- **Left_grouped / Right_grouped**: records aggregated by key.
+- **Matched**: both sources side by side, with numeric deltas (`right - left`).
+- **Only_left / Only_right**: keys present in one source only.
+- **Issues**: source, row, field, original value, and reason for every validation problem.
+
+Headers have filters, frozen panes, and readable widths. Imported text is written as literal text, including strings beginning with `=`. Output is written to a temporary file and replaced only after successful export. Input files cannot be overwritten by the output path.
+
+## Profiles instead of a fixed report
+
+Each JSON profile defines `left.columns`, `right.columns`, `metrics`, optional `excluded_keys`, and optional `segments`. See [the profile guide](docs/profiles.md).
+
+Supported primitives:
+
+- Types: non-negative numbers, integer counts, rates, durations.
+- Aggregation: sum or weighted mean using a count metric.
+- Matching: normalized string keys; one output row per key.
+- Optional segmentation: ordered rules combining numeric conditions.
+
+The included reconciliation profile has no analytics column names or segment rules. This demonstrates reuse of the pipeline without changing Python code. A new task outside these primitives still requires code changes.
+
+## Parsing contract
+
+CSV: UTF-8/UTF-8 BOM by default, comma/semicolon/tab detection, explicit encoding and delimiter available in profiles. XLSX: first worksheet. The header must appear within the first 25 records/rows; extra unrelated columns are ignored, ambiguous mappings fail with an explanation.
+
+- `1 250,50` and `1250.50` are accepted.
+- Rates accept `0.25`, `0,25`, or `25%`. Bare `25` is **rejected**, not guessed.
+- Numeric durations are **seconds**; `HH:MM:SS`, Excel time objects, and timedeltas are also accepted. Raw Excel day-fraction numbers are not automatically interpreted as durations.
+- Both sources use NFKC, case folding, and collapsed whitespace. Punctuation is preserved to avoid merging distinct item codes.
+- Invalid rows are excluded from calculations and reported; empty rows are counted separately.
+- A zero total weight produces an empty aggregate metric, not a fabricated zero.
+
+## Analytics is a worked example
+
+Weighted means use visits, after phrase normalization. Segmentation runs on grouped phrases and uses visits for minimum volume. `visitor_rows_sum` is explicitly a sum of row-level visitor counts, **not deduplicated unique visitors**. Aggregating rounded rates from exports is approximate. Engagement labels are configurable heuristics, not recommendations to buy ads or promises about conversion, CPA, or profit.
+
+## Tests and CI
+
+```bash
+python -m unittest discover -s tests -v
 ```
 
-The console output includes the output path and row counts for the Direct, Organic, and overlap report sections.
+CI checks Python 3.11 and 3.12 and runs both sample workflows. Tests cover localized data, numeric time regression, weighted aggregation, schema errors, source matching, corrupt rows, empty results, formula-like strings, failed export recovery, and legacy CLI aliases.
 
-## What Can Be Adapted for a Client
+Dependencies are pinned in `requirements.txt`; this is not a full transitive lockfile.
 
-For a specific client project, the workflow can be adapted by changing:
+## Migration and limits
 
-* input column names and structure;
-* thresholds for high / low quality phrases;
-* rules for filtering noisy search queries;
-* additional metrics;
-* sheet names and final report structure;
-* XLSX formatting;
-* conversion, goal, CPA, cost, or ROI logic if this data is available.
+The existing repository URL is retained. `--direct` / `--organic` remain aliases for `--left` / `--right`; the default profile is analytics. The output structure intentionally replaces the old five-sheet layout with an auditable ten-sheet report. [Migration notes](docs/migration.md).
 
-## Limitations
-
-* The demo is based on analytics export files modeled after Yandex Metrica and may require adaptation for other file structures.
-* Phrase quality criteria are based on behavior metrics.
-* The report does not account for profit, cost per click, CPA, or ROI unless this data is present in the input files.
-* If the data volume is too small, phrase-level conclusions may be unstable.
-* Before using the workflow for a real client project, segmentation rules should be checked on several sample exports.
-
-## Technologies
-
-* Python
-* pandas
-* openpyxl
+No network service, web upload UI, scheduled runs, database writes, or external account access. Data stays in local input/output files. The tool loads inputs into memory; it is intended for bounded exports, not streaming large datasets. Leading zeros already lost by Excel cannot be recovered; store identifier columns as text. No claim of client delivery or SEO expertise is made by this demonstration.
